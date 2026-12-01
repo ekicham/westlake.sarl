@@ -2,8 +2,22 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "westlake-sarl",
   "main": "src/index.js",
-  "compatibility_date": "2026-01-01",
+  "compatibility_date": "2026-04-26",
   "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "westlake-blog-db",
+      "database_id": "e6dff740-81fb-41bb-bff1-d2f94dba8b05",
+      "migrations_dir": "migrations"
+    }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
