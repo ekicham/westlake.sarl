@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hello, World! — westlake.sarl</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --accent: #f97316;
+        --ok-bg: #ecfdf5;
+        --ok-text: #065f46;
+        --ok-border: #a7f3d0;
+        --err-bg: #fef2f2;
+        --err-text: #991b1b;
+        --err-border: #fecaca;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1120;
+          --card-bg: #111827;
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --border: #1e293b;
+          --accent: #fb923c;
+          --ok-bg: #064e3b;
+          --ok-text: #a7f3d0;
+          --ok-border: #047857;
+          --err-bg: #7f1d1d;
+          --err-text: #fecaca;
+          --err-border: #b91c1c;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      main {
+        width: 100%;
+        max-width: 560px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 36px 32px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+        border: 1px solid var(--border);
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        letter-spacing: -0.02em;
+      }
+
+      .domain {
+        margin: 0 0 20px;
+        font-size: 1.05rem;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+      }
+
+      .status-box {
+        margin-top: 20px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font-size: 0.92rem;
+      }
+
+      .status-box.ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+        border-color: var(--ok-border);
+      }
+
+      .status-box.err {
+        background: var(--err-bg);
+        color: var(--err-text);
+        border-color: var(--err-border);
+      }
+
+      .meta {
+        margin-top: 6px;
+        font-size: 0.82rem;
+        opacity: 0.85;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="badge">Cloudflare Workers &amp; Static Assets</div>
+      <h1>Hello, World!</h1>
+      <p class="domain">https://westlake.sarl</p>
+      <p>
+        网站骨架已就绪。当前页面由 Cloudflare 静态资源托管，下方状态由 Worker
+        接口实时返回：
+      </p>
+      <div id="worker-status" class="status-box" aria-live="polite">
+        正在连接 Worker 接口 <code>/api/hello</code> ...
+      </div>
+    </main>
+
+    <script>
+      (async () => {
+        const box = document.getElementById("worker-status");
+        try {
+          const res = await fetch("/api/hello");
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          box.classList.add("ok");
+          box.innerHTML = "";
+          const msg = document.createElement("div");
+          msg.textContent = `Worker 响应成功：${data.message}`;
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = `domain: ${data.domain} | time: ${data.timestamp}`;
+          box.append(msg, meta);
+        } catch (err) {
+          box.classList.add("err");
+          box.textContent = `Worker 接口请求失败：${err.message}`;
+        }
+      })();
+    </script>
+  </body>
+</html>
